@@ -1,6 +1,6 @@
 # gatus-sidecar
 
-> A Kubernetes sidecar for [Gatus](https://github.com/TwiN/gatus) — turns Ingress, Service, Gateway API HTTPRoute, and Traefik IngressRoute resources into Gatus endpoint configuration, automatically.
+> A Kubernetes sidecar for [Gatus](https://github.com/TwiN/gatus) — turns Ingress, Service, Gateway API HTTPRoute, Traefik IngressRoute, and OpenShift Route resources into Gatus endpoint configuration, automatically.
 
 [![CI](https://github.com/home-operations/gatus-sidecar/actions/workflows/ci.yaml/badge.svg)](https://github.com/home-operations/gatus-sidecar/actions/workflows/ci.yaml)
 [![Release](https://img.shields.io/github/v/release/home-operations/gatus-sidecar)](https://github.com/home-operations/gatus-sidecar/releases)
@@ -27,6 +27,11 @@ Maintaining a Gatus config by hand stops scaling once you have more than a handf
 | **Service**      | `v1`                           | —                               | `<proto>://<name>.<namespace>.svc.<cluster-domain>.:<port>` |
 | **HTTPRoute**    | `gateway.networking.k8s.io/v1` | `Gateway`                       | `https://<host><path>`                                      |
 | **IngressRoute** | `traefik.io/v1alpha1`          | —                               | `http(s)://<host><path>`                                    |
+| **Route**        | `route.openshift.io/v1`        | —                               | `http(s)://<host><path>`                                    |
+
+OpenShift Routes are only watched when `--enable-route` or `--auto-route` is set: the API exists on OpenShift alone, so annotation-only mode leaves it out. Either flag also ends annotation-only mode for the other kinds, so add their `--enable-*` flags to keep watching them.
+
+OpenShift generates Routes from an Ingress that its router serves, and copies the annotations of the Ingress to each Route. It generates one Route for each host and path that it supports. When you watch Routes, an annotated Ingress therefore gives one endpoint for each generated Route. A `name` in the `gatus.home-operations.com/endpoint` annotation of the Ingress repeats on each of these endpoints, and Gatus rejects duplicate names. If you watch Routes, leave `name` out of that annotation.
 
 ## Quick start
 
@@ -104,6 +109,9 @@ rules:
   - apiGroups: ["traefik.io"]
     resources: ["ingressroutes"]
     verbs: ["get", "list", "watch"]
+  - apiGroups: ["route.openshift.io"] # only with --enable-route / --auto-route
+    resources: ["routes"]
+    verbs: ["get", "list", "watch"]
 ```
 
 ## Configuration
@@ -112,7 +120,7 @@ rules:
 
 #### Discovery modes
 
-One per resource type. With no `--enable-*`/`--auto-*` flag set, every kind runs in **annotation-only** mode (resources must opt in).
+One per resource type. With no `--enable-*`/`--auto-*` flag set, every kind except OpenShift Route runs in **annotation-only** mode (resources must opt in).
 
 | Flag                                                                               | Effect                                                                                             |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -120,7 +128,9 @@ One per resource type. With no `--enable-*`/`--auto-*` flag set, every kind runs
 | `--auto-service`                                                                   | Emit an endpoint for every in-scope Service.                                                       |
 | `--auto-httproute`                                                                 | Emit an endpoint for every in-scope HTTPRoute.                                                     |
 | `--auto-ingressroute`                                                              | Emit an endpoint for every Traefik IngressRoute.                                                   |
+| `--auto-route`                                                                     | Emit an endpoint for every OpenShift Route.                                                        |
 | `--enable-ingress` `--enable-service` `--enable-httproute` `--enable-ingressroute` | Watch the kind, but only emit for resources annotated `gatus.home-operations.com/enabled: "true"`. |
+| `--enable-route`                                                                   | Watch OpenShift Routes, but only emit for annotated ones (same annotation as above).               |
 
 #### Filtering
 
@@ -142,6 +152,7 @@ Use these to disambiguate endpoints across resource kinds — Gatus rejects dupl
 | `--prefix-service`      | Service endpoints          |
 | `--prefix-httproute`    | HTTPRoute endpoints        |
 | `--prefix-ingressroute` | IngressRoute endpoints     |
+| `--prefix-route`        | Route endpoints            |
 
 #### Output & runtime
 
@@ -198,6 +209,7 @@ the child for per-route conditions.
 | **HTTPRoute**    | `spec.hostnames[0]`                        | `https` (always)                                       | First `Exact`/`PathPrefix` match value (regex matches skipped) |
 | **Service**      | `<name>.<namespace>.svc.<cluster-domain>.` | First port's protocol, lowercased (`tcp://`, `udp://`) | —                                                              |
 | **IngressRoute** | First `Host(\`...\`)`in a route's`match`   | `https` if `spec.tls` is set, else `http`              | First `Path(\`...\`)`/`PathPrefix(\`...\`)`in the same`match`  |
+| **Route**        | `spec.host`, else `status.ingress[].host`  | `https` if `spec.tls` is set, else `http`              | `spec.path`                                                    |
 
 > Trivial paths (empty, `/`, non-rooted) are dropped so the URL stays bare.
 >

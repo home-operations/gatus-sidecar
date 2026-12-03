@@ -909,6 +909,28 @@
               "title": "ingressroute",
               "type": "object"
             },
+            "route": {
+              "properties": {
+                "auto": {
+                  "default": false,
+                  "title": "auto",
+                  "type": "boolean"
+                },
+                "enable": {
+                  "default": false,
+                  "title": "enable",
+                  "type": "boolean"
+                },
+                "prefix": {
+                  "default": "",
+                  "title": "prefix",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "route",
+              "type": "object"
+            },
             "service": {
               "properties": {
                 "auto": {

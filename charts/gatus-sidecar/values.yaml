@@ -136,6 +136,10 @@ sidecar:
       enable: false
       auto: false
       prefix: ""
+    route:
+      enable: false
+      auto: false
+      prefix: ""
   # -- Extra raw flags appended to the sidecar args, e.g. `["--foo=bar"]`.
   extraArgs: []
   # -- Extra environment variables for the sidecar container, as a raw list (templated).

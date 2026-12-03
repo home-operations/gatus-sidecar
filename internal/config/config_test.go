@@ -41,6 +41,8 @@ func TestLoad_AllFlags(t *testing.T) {
 		"--ingress-class=traefik",
 		"--enable-httproute=true",
 		"--auto-ingress=true",
+		"--enable-route=true",
+		"--prefix-route=ocp-",
 		"--output=/tmp/foo.yaml",
 		"--default-interval=30s",
 		"--cluster-domain=k8s.example",
@@ -56,8 +58,11 @@ func TestLoad_AllFlags(t *testing.T) {
 		!reflect.DeepEqual([]string(cfg.IngressClasses), []string{"nginx", "traefik"}) {
 		t.Errorf("filter flags incorrect: %+v", cfg)
 	}
-	if !cfg.Kinds[KindHTTPRoute].Enable || !cfg.Kinds[KindIngress].Auto {
+	if !cfg.Kinds[KindHTTPRoute].Enable || !cfg.Kinds[KindIngress].Auto || !cfg.Kinds[KindRoute].Enable {
 		t.Errorf("enable flags incorrect: %+v", cfg)
+	}
+	if cfg.Prefix(KindRoute) != "ocp-" {
+		t.Errorf("Prefix(route) = %q", cfg.Prefix(KindRoute))
 	}
 	if cfg.Output != "/tmp/foo.yaml" {
 		t.Errorf("Output = %q", cfg.Output)
@@ -141,6 +146,7 @@ func TestAnyExplicitlyEnabled(t *testing.T) {
 		{"enable-ingress", Config{Kinds: map[string]*KindConfig{KindIngress: {Enable: true}}}, true},
 		{"auto-service", Config{Kinds: map[string]*KindConfig{KindService: {Auto: true}}}, true},
 		{"auto-ingressroute", Config{Kinds: map[string]*KindConfig{KindIngressRoute: {Auto: true}}}, true},
+		{"enable-route", Config{Kinds: map[string]*KindConfig{KindRoute: {Enable: true}}}, true},
 	}
 	for _, tt := range cases {
 		t.Run(tt.name, func(t *testing.T) {
