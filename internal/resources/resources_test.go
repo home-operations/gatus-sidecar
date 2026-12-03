@@ -20,6 +20,21 @@ func TestAll_DefaultsToEverything(t *testing.T) {
 	if len(got) != 4 {
 		t.Errorf("got %d resources, want 4", len(got))
 	}
+	for _, r := range got {
+		if r.GVR().Resource == "routes" {
+			t.Errorf("annotation-only mode must not watch OpenShift Routes")
+		}
+	}
+}
+
+func TestAll_RouteNeedsItsOwnFlag(t *testing.T) {
+	t.Parallel()
+	for _, kc := range []*config.KindConfig{{Enable: true}, {Auto: true}} {
+		got := All(&config.Config{Kinds: map[string]*config.KindConfig{config.KindRoute: kc}})
+		if len(got) != 1 || got[0].GVR().Group != "route.openshift.io" {
+			t.Errorf("with %+v got %v, want only the Route resource", kc, got)
+		}
+	}
 }
 
 func TestAll_HonorsExplicitFlags(t *testing.T) {
@@ -76,12 +91,14 @@ func TestPrefix(t *testing.T) {
 		config.KindService:      {Prefix: "svc-"},
 		config.KindHTTPRoute:    {Prefix: "route-"},
 		config.KindIngressRoute: {Prefix: "traefik-"},
+		config.KindRoute:        {Prefix: "ocp-"},
 	}}
 	cases := map[string]string{
 		"ing-":     Ingress{}.Prefix(cfg),
 		"svc-":     Service{}.Prefix(cfg),
 		"route-":   HTTPRoute{}.Prefix(cfg),
 		"traefik-": IngressRoute{}.Prefix(cfg),
+		"ocp-":     Route{}.Prefix(cfg),
 	}
 	for want, got := range cases {
 		if got != want {

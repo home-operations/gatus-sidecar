@@ -1,5 +1,5 @@
 // Package resources implements [k8s.Resource] for Ingress, Service, Gateway
-// API HTTPRoute, and Traefik IngressRoute.
+// API HTTPRoute, Traefik IngressRoute, and OpenShift Route.
 package resources
 
 import (
@@ -52,23 +52,30 @@ func matchesAnnotation(obj metav1.Object, auto bool, cfg *config.Config) bool {
 
 // registry maps each kind name to its Resource constructor. It is the single
 // source of truth for which kinds exist and the order they're created in.
+//
+// explicitOnly kinds are left out of annotation-only mode and run only when
+// their own --enable-<kind>/--auto-<kind> flag is set: their API exists on a
+// single distribution, so watching them by default would make every other
+// cluster log a failing list call forever.
 var registry = []struct {
-	name string
-	new  func() k8s.Resource
+	name         string
+	new          func() k8s.Resource
+	explicitOnly bool
 }{
-	{config.KindIngress, func() k8s.Resource { return Ingress{} }},
-	{config.KindHTTPRoute, func() k8s.Resource { return HTTPRoute{} }},
-	{config.KindService, func() k8s.Resource { return Service{} }},
-	{config.KindIngressRoute, func() k8s.Resource { return IngressRoute{} }},
+	{config.KindIngress, func() k8s.Resource { return Ingress{} }, false},
+	{config.KindHTTPRoute, func() k8s.Resource { return HTTPRoute{} }, false},
+	{config.KindService, func() k8s.Resource { return Service{} }, false},
+	{config.KindIngressRoute, func() k8s.Resource { return IngressRoute{} }, false},
+	{config.KindRoute, func() k8s.Resource { return Route{} }, true},
 }
 
 // All returns the Resource implementations enabled by cfg. With no flag set,
-// all kinds run in annotation-only mode.
+// all kinds except the explicitOnly ones run in annotation-only mode.
 func All(cfg *config.Config) []k8s.Resource {
 	annotationOnly := !cfg.AnyExplicitlyEnabled()
 	out := make([]k8s.Resource, 0, len(registry))
 	for _, e := range registry {
-		if annotationOnly || cfg.KindEnabled(e.name) {
+		if (annotationOnly && !e.explicitOnly) || cfg.KindEnabled(e.name) {
 			out = append(out, e.new())
 		}
 	}

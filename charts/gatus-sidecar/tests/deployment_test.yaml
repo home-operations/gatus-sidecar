@@ -183,6 +183,22 @@ tests:
           path: spec.template.spec.initContainers[0].args
           content: --enable-httproute
 
+  - it: emits the route flags only when the route kind is configured
+    template: deployment.tpl
+    set:
+      sidecar.kinds.route.enable: true
+      sidecar.kinds.route.prefix: ocp-
+    asserts:
+      - contains:
+          path: spec.template.spec.initContainers[0].args
+          content: --enable-route
+      - contains:
+          path: spec.template.spec.initContainers[0].args
+          content: --prefix-route=ocp-
+      - notContains:
+          path: spec.template.spec.initContainers[0].args
+          content: --auto-route
+
   - it: defaults --output into the configPath and honors an explicit output
     template: deployment.tpl
     set:
