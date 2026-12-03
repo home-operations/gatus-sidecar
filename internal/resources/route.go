@@ -66,24 +66,45 @@ func (Route) ParentAnnotations(context.Context, metav1.Object, k8s.Fetcher) map[
 	return nil
 }
 
-// routeHost returns spec.host, falling back to the first host a router
-// admitted the Route under (status.ingress[].host): spec.host stays empty when
-// the cluster generates hostnames and the Route was created without one.
+// routeHost returns spec.host, falling back to a host a router reported in
+// status.ingress[].host: the API server leaves spec.host empty when the Route
+// sets spec.subdomain, and each router then picks the host. A host a router
+// admitted wins; with none admitted, the first reported host keeps the Route
+// visible as a failing endpoint.
 func routeHost(u *unstructured.Unstructured) string {
 	if host, _, _ := unstructured.NestedString(u.Object, "spec", "host"); host != "" {
 		return host
 	}
 	ingress, _, _ := unstructured.NestedSlice(u.Object, "status", "ingress")
+	first := ""
 	for _, raw := range ingress {
 		entry, ok := raw.(map[string]any)
 		if !ok {
 			continue
 		}
-		if host, ok := entry["host"].(string); ok && host != "" {
+		host, _ := entry["host"].(string)
+		if host == "" {
+			continue
+		}
+		if routeIngressAdmitted(entry) {
 			return host
 		}
+		if first == "" {
+			first = host
+		}
 	}
-	return ""
+	return first
+}
+
+func routeIngressAdmitted(entry map[string]any) bool {
+	conditions, _ := entry["conditions"].([]any)
+	for _, raw := range conditions {
+		c, ok := raw.(map[string]any)
+		if ok && c["type"] == "Admitted" && c["status"] == "True" {
+			return true
+		}
+	}
+	return false
 }
 
 // routeHasTLS reports whether the router serves the Route over TLS. Any

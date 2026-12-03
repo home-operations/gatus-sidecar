@@ -37,6 +37,23 @@ func makeOpenShiftRouteWithAdmittedHost(host string) *unstructured.Unstructured 
 	return u
 }
 
+// makeOpenShiftRouteWithIngressStatus builds a hostless Route whose routers
+// reported the given host/admitted pairs, in order.
+func makeOpenShiftRouteWithIngressStatus(entries ...[2]string) *unstructured.Unstructured {
+	u := makeOpenShiftRoute("", "", "edge")
+	ingress := make([]any, 0, len(entries))
+	for _, e := range entries {
+		ingress = append(ingress, map[string]any{
+			"host": e[0],
+			"conditions": []any{
+				map[string]any{"type": "Admitted", "status": e[1]},
+			},
+		})
+	}
+	_ = unstructured.SetNestedSlice(u.Object, ingress, "status", "ingress")
+	return u
+}
+
 func TestRoute_URL(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -51,6 +68,14 @@ func TestRoute_URL(t *testing.T) {
 		{"with path", makeOpenShiftRoute("app.apps.example.com", "/api", "edge"), "https://app.apps.example.com/api"},
 		{"root path skipped", makeOpenShiftRoute("app.apps.example.com", "/", "edge"), "https://app.apps.example.com"},
 		{"host from status", makeOpenShiftRouteWithAdmittedHost("gen.apps.example.com"), "https://gen.apps.example.com"},
+		{"admitted host beats an earlier rejected one", makeOpenShiftRouteWithIngressStatus(
+			[2]string{"rejected.apps.example.com", "False"},
+			[2]string{"admitted.apps.example.com", "True"},
+		), "https://admitted.apps.example.com"},
+		{"first host when none is admitted", makeOpenShiftRouteWithIngressStatus(
+			[2]string{"a.apps.example.com", "False"},
+			[2]string{"b.apps.example.com", "False"},
+		), "https://a.apps.example.com"},
 		{"no host", makeOpenShiftRoute("", "", "edge"), ""},
 		{"empty unstructured", &unstructured.Unstructured{}, ""},
 		{"wrong type", &corev1.Service{}, ""},
@@ -72,6 +97,12 @@ func TestRoute_DefaultConditionsAndGuardHost(t *testing.T) {
 	}
 	if got := (Route{}).GuardHost(makeOpenShiftRoute("guarded.example.com", "/x", "edge")); got != "guarded.example.com" {
 		t.Errorf("GuardHost() = %q", got)
+	}
+	if got := (Route{}).GuardHost(makeOpenShiftRouteWithIngressStatus(
+		[2]string{"rejected.apps.example.com", "False"},
+		[2]string{"admitted.apps.example.com", "True"},
+	)); got != "admitted.apps.example.com" {
+		t.Errorf("GuardHost(status) = %q", got)
 	}
 	if got := (Route{}).GuardHost(&unstructured.Unstructured{}); got != "" {
 		t.Errorf("GuardHost(empty) = %q, want \"\"", got)

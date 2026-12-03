@@ -14,7 +14,7 @@ func autoEnabled(name string) map[string]*config.KindConfig {
 	return map[string]*config.KindConfig{name: {Auto: true}}
 }
 
-func TestAll_DefaultsToEverything(t *testing.T) {
+func TestAll_DefaultsToEverythingButExplicitOnly(t *testing.T) {
 	t.Parallel()
 	got := All(&config.Config{})
 	if len(got) != 4 {

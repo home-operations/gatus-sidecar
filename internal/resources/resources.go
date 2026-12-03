@@ -54,9 +54,9 @@ func matchesAnnotation(obj metav1.Object, auto bool, cfg *config.Config) bool {
 // source of truth for which kinds exist and the order they're created in.
 //
 // explicitOnly kinds are left out of annotation-only mode and run only when
-// their own --enable-<kind>/--auto-<kind> flag is set: their API exists on a
-// single distribution, so watching them by default would make every other
-// cluster log a failing list call forever.
+// their own --enable-<kind>/--auto-<kind> flag is set: a kind watched by
+// default needs an RBAC rule in every flagless deployment, and its list call
+// fails forever on a cluster without the API.
 var registry = []struct {
 	name         string
 	new          func() k8s.Resource

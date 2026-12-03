@@ -29,7 +29,9 @@ Maintaining a Gatus config by hand stops scaling once you have more than a handf
 | **IngressRoute** | `traefik.io/v1alpha1`          | —                               | `http(s)://<host><path>`                                    |
 | **Route**        | `route.openshift.io/v1`        | —                               | `http(s)://<host><path>`                                    |
 
-OpenShift Routes are only watched when `--enable-route` or `--auto-route` is set: the API exists on OpenShift alone, so annotation-only mode leaves it out. The URL uses `spec.host` (or the host a router admitted the Route under), `https` when `spec.tls` is set, and `spec.path`.
+OpenShift Routes are only watched when `--enable-route` or `--auto-route` is set: the API exists on OpenShift alone, so annotation-only mode leaves it out. Either flag also ends annotation-only mode for the other kinds, so add their `--enable-*` flags to keep watching them.
+
+OpenShift generates Routes from an Ingress that its router serves, and copies the annotations of the Ingress to each Route. It generates one Route for each host and path that it supports. When you watch Routes, an annotated Ingress therefore gives one endpoint for each generated Route. A `name` in the `gatus.home-operations.com/endpoint` annotation of the Ingress repeats on each of these endpoints, and Gatus rejects duplicate names. If you watch Routes, leave `name` out of that annotation.
 
 ## Quick start
 
@@ -207,6 +209,7 @@ the child for per-route conditions.
 | **HTTPRoute**    | `spec.hostnames[0]`                        | `https` (always)                                       | First `Exact`/`PathPrefix` match value (regex matches skipped) |
 | **Service**      | `<name>.<namespace>.svc.<cluster-domain>.` | First port's protocol, lowercased (`tcp://`, `udp://`) | —                                                              |
 | **IngressRoute** | First `Host(\`...\`)`in a route's`match`   | `https` if `spec.tls` is set, else `http`              | First `Path(\`...\`)`/`PathPrefix(\`...\`)`in the same`match`  |
+| **Route**        | `spec.host`, else `status.ingress[].host`  | `https` if `spec.tls` is set, else `http`              | `spec.path`                                                    |
 
 > Trivial paths (empty, `/`, non-rooted) are dropped so the URL stays bare.
 >
