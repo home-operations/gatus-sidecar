@@ -53,6 +53,15 @@
   documented annotation behavior, URL-derivation rules, and the new prefix /
   multi-value-filter / log-level flags.
 
+## [0.6.3](https://github.com/home-operations/gatus-sidecar/compare/0.6.2...0.6.3) (2026-12-04)
+
+
+### Miscellaneous Chores
+
+* **github-action:** update github-actions ([#304](https://github.com/home-operations/gatus-sidecar/issues/304)) ([5b3b18f](https://github.com/home-operations/gatus-sidecar/commit/5b3b18f21bbe10847744eafb9bb7a5f0e971c9dd))
+* **mise:** update tool helm-docs (1.14.2 → 1.15.0) ([#301](https://github.com/home-operations/gatus-sidecar/issues/301)) ([5b86e5d](https://github.com/home-operations/gatus-sidecar/commit/5b86e5d941ca8a3ff4c8c8950ab5743b8e813b31))
+* **mise:** update tool helm-docs (1.15.0 → 1.15.1) ([#303](https://github.com/home-operations/gatus-sidecar/issues/303)) ([2f117b4](https://github.com/home-operations/gatus-sidecar/commit/2f117b45f9e89f305cfa767dee79791042e184ec))
+
 ## [0.6.2](https://github.com/home-operations/gatus-sidecar/compare/0.6.1...0.6.2) (2026-12-03)
 
 
