@@ -53,6 +53,24 @@
   documented annotation behavior, URL-derivation rules, and the new prefix /
   multi-value-filter / log-level flags.
 
+## [0.6.3](https://github.com/home-operations/gatus-sidecar/compare/0.6.2...0.6.3) (2026-12-11)
+
+
+### Miscellaneous Chores
+
+* **github-action:** update action googleapis/release-please-action (v5.0.0 → v5.0.1) ([#313](https://github.com/home-operations/gatus-sidecar/issues/313)) ([ae363f0](https://github.com/home-operations/gatus-sidecar/commit/ae363f0c9cdfddfc82742dfa714a37a614b12e58))
+* **github-action:** update action jdx/mise-action (v5.5.0 → v5.6.0) ([#311](https://github.com/home-operations/gatus-sidecar/issues/311)) ([56f9f21](https://github.com/home-operations/gatus-sidecar/commit/56f9f213b62d83b62fc94bfc45e605acc2e95fe7))
+* **github-action:** update github-actions ([#304](https://github.com/home-operations/gatus-sidecar/issues/304)) ([5b3b18f](https://github.com/home-operations/gatus-sidecar/commit/5b3b18f21bbe10847744eafb9bb7a5f0e971c9dd))
+* **go:** update kubernetes monorepo (v0.37.3 → v0.37.4) ([#307](https://github.com/home-operations/gatus-sidecar/issues/307)) ([fa88d00](https://github.com/home-operations/gatus-sidecar/commit/fa88d0035e97a05ff5cdf67cb060291973945bde))
+* **mise:** update mise tools ([#312](https://github.com/home-operations/gatus-sidecar/issues/312)) ([edbd036](https://github.com/home-operations/gatus-sidecar/commit/edbd036fa04f26c78e9f8269b76c3c75821fbbe9))
+* **mise:** update tool github:oxc-project/oxc (0.81.0 → 0.82.0) ([#310](https://github.com/home-operations/gatus-sidecar/issues/310)) ([de36a05](https://github.com/home-operations/gatus-sidecar/commit/de36a052cf5f72b42d5c0796f94207af1c963cfc))
+* **mise:** update tool go (1.27.4 → 1.27.5) ([#314](https://github.com/home-operations/gatus-sidecar/issues/314)) ([95c498b](https://github.com/home-operations/gatus-sidecar/commit/95c498bcaeb2e7c5c6851af7e719036f20b1b756))
+* **mise:** update tool helm (4.3.2 → 4.3.3) ([#308](https://github.com/home-operations/gatus-sidecar/issues/308)) ([91571a5](https://github.com/home-operations/gatus-sidecar/commit/91571a5b31d5cc55829d0d2e568f6d7aa8ebcffb))
+* **mise:** update tool helm-docs (1.14.2 → 1.15.0) ([#301](https://github.com/home-operations/gatus-sidecar/issues/301)) ([5b86e5d](https://github.com/home-operations/gatus-sidecar/commit/5b86e5d941ca8a3ff4c8c8950ab5743b8e813b31))
+* **mise:** update tool helm-docs (1.15.0 → 1.15.1) ([#303](https://github.com/home-operations/gatus-sidecar/issues/303)) ([2f117b4](https://github.com/home-operations/gatus-sidecar/commit/2f117b45f9e89f305cfa767dee79791042e184ec))
+* **mise:** update tool lefthook (2.2.4 → 2.3.0) ([#305](https://github.com/home-operations/gatus-sidecar/issues/305)) ([1c6d324](https://github.com/home-operations/gatus-sidecar/commit/1c6d324a79edf894c9042b3bfda0a671bf006794))
+* **mise:** update tool lefthook (2.3.0 → 2.3.1) ([#306](https://github.com/home-operations/gatus-sidecar/issues/306)) ([91b4215](https://github.com/home-operations/gatus-sidecar/commit/91b421599f71bfc1819d191b65adb03e1e2f1f35))
+
 ## [0.6.2](https://github.com/home-operations/gatus-sidecar/compare/0.6.1...0.6.2) (2026-12-03)
 
 
