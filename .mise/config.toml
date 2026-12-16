@@ -11,7 +11,7 @@ lefthook = "2.3.2"
 "github:oxc-project/oxc" = { version = "0.82.0", version_prefix = "oxfmt_v", matching_regex = "^oxfmt-", rename_exe = "oxfmt" }
 zizmor = "1.33.1"
 helm-docs = "1.15.1"
-yq = "4.54.3"
+yq = "4.55.1"
 
 [tasks.fmt]
 description = "Run go fmt against code"
