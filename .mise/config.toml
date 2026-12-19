@@ -10,7 +10,7 @@ cosign = "3.1.6"
 lefthook = "2.3.3"
 "github:oxc-project/oxc" = { version = "0.83.0", version_prefix = "oxfmt_v", matching_regex = "^oxfmt-", rename_exe = "oxfmt" }
 zizmor = "1.33.1"
-helm-docs = "1.15.1"
+helm-docs = "1.16.0"
 yq = "4.55.1"
 
 [tasks.fmt]
