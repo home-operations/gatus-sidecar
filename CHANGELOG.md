@@ -53,6 +53,36 @@
   documented annotation behavior, URL-derivation rules, and the new prefix /
   multi-value-filter / log-level flags.
 
+## [0.6.3](https://github.com/home-operations/gatus-sidecar/compare/0.6.2...0.6.3) (2026-12-19)
+
+
+### Miscellaneous Chores
+
+* **container:** update image mirror.gcr.io/curlimages/curl (8.23.0 → 8.24.0) ([#309](https://github.com/home-operations/gatus-sidecar/issues/309)) ([9c49307](https://github.com/home-operations/gatus-sidecar/commit/9c49307dfc9db583ef6f1c0a17e8bae757629245))
+* **github-action:** update action googleapis/release-please-action (v5.0.0 → v5.0.1) ([#313](https://github.com/home-operations/gatus-sidecar/issues/313)) ([ae363f0](https://github.com/home-operations/gatus-sidecar/commit/ae363f0c9cdfddfc82742dfa714a37a614b12e58))
+* **github-action:** update action googleapis/release-please-action (v5.0.1 → v5.0.2) ([#316](https://github.com/home-operations/gatus-sidecar/issues/316)) ([b79f372](https://github.com/home-operations/gatus-sidecar/commit/b79f372251153048e10431413dd943e0ebbd7c19))
+* **github-action:** update action googleapis/release-please-action (v5.0.2 → v5.0.3) ([#320](https://github.com/home-operations/gatus-sidecar/issues/320)) ([f659a8b](https://github.com/home-operations/gatus-sidecar/commit/f659a8bca7c7330e998605c8f416656afd36ff91))
+* **github-action:** update action jdx/mise-action (v5.5.0 → v5.6.0) ([#311](https://github.com/home-operations/gatus-sidecar/issues/311)) ([56f9f21](https://github.com/home-operations/gatus-sidecar/commit/56f9f213b62d83b62fc94bfc45e605acc2e95fe7))
+* **github-action:** update action jdx/mise-action (v5.6.0 → v5.6.1) ([#319](https://github.com/home-operations/gatus-sidecar/issues/319)) ([72f56f5](https://github.com/home-operations/gatus-sidecar/commit/72f56f504eff145437113e7838f4c4bcab8506b8))
+* **github-action:** update action jdx/mise-action (v5.6.1 → v5.6.2) ([#325](https://github.com/home-operations/gatus-sidecar/issues/325)) ([b1551e2](https://github.com/home-operations/gatus-sidecar/commit/b1551e2939f2182d05dfefdf287b4e185a8ec04c))
+* **github-action:** update github-actions ([#304](https://github.com/home-operations/gatus-sidecar/issues/304)) ([5b3b18f](https://github.com/home-operations/gatus-sidecar/commit/5b3b18f21bbe10847744eafb9bb7a5f0e971c9dd))
+* **go:** update kubernetes monorepo (v0.37.3 → v0.37.4) ([#307](https://github.com/home-operations/gatus-sidecar/issues/307)) ([fa88d00](https://github.com/home-operations/gatus-sidecar/commit/fa88d0035e97a05ff5cdf67cb060291973945bde))
+* **go:** update kubernetes monorepo (v0.37.4 → v0.38.0) ([#318](https://github.com/home-operations/gatus-sidecar/issues/318)) ([9a0b594](https://github.com/home-operations/gatus-sidecar/commit/9a0b594a74e27c110b7c679ec46a1da4122c1339))
+* **go:** update module sigs.k8s.io/gateway-api (v1.7.0 → v1.7.1) ([#323](https://github.com/home-operations/gatus-sidecar/issues/323)) ([1b51338](https://github.com/home-operations/gatus-sidecar/commit/1b513389e288e8cbb35f2ea265f5a4c0e4ac93ad))
+* **mise:** update mise tools ([#312](https://github.com/home-operations/gatus-sidecar/issues/312)) ([edbd036](https://github.com/home-operations/gatus-sidecar/commit/edbd036fa04f26c78e9f8269b76c3c75821fbbe9))
+* **mise:** update tool aqua:dadav/helm-schema (0.24.0 → 0.25.0) ([#324](https://github.com/home-operations/gatus-sidecar/issues/324)) ([a1f9ffd](https://github.com/home-operations/gatus-sidecar/commit/a1f9ffdfa7ae5216944b81df490c613eed16e62b))
+* **mise:** update tool github:oxc-project/oxc (0.81.0 → 0.82.0) ([#310](https://github.com/home-operations/gatus-sidecar/issues/310)) ([de36a05](https://github.com/home-operations/gatus-sidecar/commit/de36a052cf5f72b42d5c0796f94207af1c963cfc))
+* **mise:** update tool github:oxc-project/oxc (0.82.0 → 0.83.0) ([#322](https://github.com/home-operations/gatus-sidecar/issues/322)) ([da86c62](https://github.com/home-operations/gatus-sidecar/commit/da86c62985a7c161da0021cb3a358506b798233a))
+* **mise:** update tool go (1.27.4 → 1.27.5) ([#314](https://github.com/home-operations/gatus-sidecar/issues/314)) ([95c498b](https://github.com/home-operations/gatus-sidecar/commit/95c498bcaeb2e7c5c6851af7e719036f20b1b756))
+* **mise:** update tool golangci-lint (2.15.0 → 2.16.0) ([#315](https://github.com/home-operations/gatus-sidecar/issues/315)) ([a0010c7](https://github.com/home-operations/gatus-sidecar/commit/a0010c77e2b16c26080a64d876b68d40955ee4af))
+* **mise:** update tool helm (4.3.2 → 4.3.3) ([#308](https://github.com/home-operations/gatus-sidecar/issues/308)) ([91571a5](https://github.com/home-operations/gatus-sidecar/commit/91571a5b31d5cc55829d0d2e568f6d7aa8ebcffb))
+* **mise:** update tool helm-docs (1.14.2 → 1.15.0) ([#301](https://github.com/home-operations/gatus-sidecar/issues/301)) ([5b86e5d](https://github.com/home-operations/gatus-sidecar/commit/5b86e5d941ca8a3ff4c8c8950ab5743b8e813b31))
+* **mise:** update tool helm-docs (1.15.0 → 1.15.1) ([#303](https://github.com/home-operations/gatus-sidecar/issues/303)) ([2f117b4](https://github.com/home-operations/gatus-sidecar/commit/2f117b45f9e89f305cfa767dee79791042e184ec))
+* **mise:** update tool lefthook (2.2.4 → 2.3.0) ([#305](https://github.com/home-operations/gatus-sidecar/issues/305)) ([1c6d324](https://github.com/home-operations/gatus-sidecar/commit/1c6d324a79edf894c9042b3bfda0a671bf006794))
+* **mise:** update tool lefthook (2.3.0 → 2.3.1) ([#306](https://github.com/home-operations/gatus-sidecar/issues/306)) ([91b4215](https://github.com/home-operations/gatus-sidecar/commit/91b421599f71bfc1819d191b65adb03e1e2f1f35))
+* **mise:** update tool lefthook (2.3.2 → 2.3.3) ([#321](https://github.com/home-operations/gatus-sidecar/issues/321)) ([3279fa1](https://github.com/home-operations/gatus-sidecar/commit/3279fa1baa2fef2509c2ed9286f5fc077b45386d))
+* **mise:** update tool yq (4.54.3 → 4.55.1) ([#317](https://github.com/home-operations/gatus-sidecar/issues/317)) ([1d66d7f](https://github.com/home-operations/gatus-sidecar/commit/1d66d7fa243da6ee5a5b6eea3ed8bc4257e7ebe5))
+
 ## [0.6.2](https://github.com/home-operations/gatus-sidecar/compare/0.6.1...0.6.2) (2026-12-03)
 
 
