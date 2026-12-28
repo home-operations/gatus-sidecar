@@ -794,7 +794,7 @@
           "type": "array"
         },
         "gatewayNames": {
-          "description": "Gateway name(s) to filter HTTPRoutes (--gateway-name, repeated per entry).",
+          "description": "Gateway name(s) to filter HTTPRoutes and VirtualServices (--gateway-name, repeated per entry).",
           "items": {
             "required": []
           },
@@ -951,6 +951,28 @@
               },
               "required": [],
               "title": "service",
+              "type": "object"
+            },
+            "virtualservice": {
+              "properties": {
+                "auto": {
+                  "default": false,
+                  "title": "auto",
+                  "type": "boolean"
+                },
+                "enable": {
+                  "default": false,
+                  "title": "enable",
+                  "type": "boolean"
+                },
+                "prefix": {
+                  "default": "",
+                  "title": "prefix",
+                  "type": "string"
+                }
+              },
+              "required": [],
+              "title": "virtualservice",
               "type": "object"
             }
           },

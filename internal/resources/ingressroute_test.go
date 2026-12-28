@@ -68,10 +68,10 @@ func TestIngressRoute_DefaultConditionsAndGuardHost(t *testing.T) {
 	if got := (IngressRoute{}).DefaultConditions(); len(got) != 1 || got[0] != "[STATUS] == 200" {
 		t.Errorf("DefaultConditions() = %v", got)
 	}
-	if got := (IngressRoute{}).GuardHost(makeIngressRoute("guarded.example.com", false)); got != "guarded.example.com" {
+	if got := (IngressRoute{}).GuardHost(makeIngressRoute("guarded.example.com", false), nil); got != "guarded.example.com" {
 		t.Errorf("GuardHost() = %q", got)
 	}
-	if got := (IngressRoute{}).GuardHost(&unstructured.Unstructured{}); got != "" {
+	if got := (IngressRoute{}).GuardHost(&unstructured.Unstructured{}, nil); got != "" {
 		t.Errorf("GuardHost(empty) = %q, want \"\"", got)
 	}
 }

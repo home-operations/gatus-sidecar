@@ -36,7 +36,7 @@ type fakeResource struct {
 func (f fakeResource) GVR() schema.GroupVersionResource                          { return f.gvr }
 func (f fakeResource) Prefix(*config.Config) string                              { return f.prefix }
 func (f fakeResource) DefaultConditions() []string                               { return f.conditions }
-func (f fakeResource) GuardHost(metav1.Object) string                            { return f.guardHost }
+func (f fakeResource) GuardHost(metav1.Object, *config.Config) string            { return f.guardHost }
 func (fakeResource) Convert(u *unstructured.Unstructured) (metav1.Object, error) { return u, nil }
 
 func (f fakeResource) Matches(obj metav1.Object, cfg *config.Config) bool {

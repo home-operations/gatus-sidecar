@@ -1,5 +1,6 @@
 // gatus-sidecar generates Gatus monitoring configuration from Kubernetes
-// resources (Ingress, Service, HTTPRoute, Traefik IngressRoute, OpenShift Route).
+// resources (Ingress, Service, HTTPRoute, Traefik IngressRoute, OpenShift Route,
+// Istio VirtualService).
 package main
 
 import (

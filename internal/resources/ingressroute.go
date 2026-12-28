@@ -55,7 +55,7 @@ func (IngressRoute) URL(obj metav1.Object, _ *config.Config) string {
 
 func (IngressRoute) DefaultConditions() []string { return httpDefaultConditions }
 
-func (IngressRoute) GuardHost(obj metav1.Object) string {
+func (IngressRoute) GuardHost(obj metav1.Object, _ *config.Config) string {
 	u, ok := obj.(*unstructured.Unstructured)
 	if !ok {
 		return ""

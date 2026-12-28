@@ -57,7 +57,7 @@ func (Service) URL(obj metav1.Object, cfg *config.Config) string {
 func (Service) DefaultConditions() []string { return tcpDefaultConditions }
 
 // Services have no meaningful guarded mode.
-func (Service) GuardHost(metav1.Object) string { return "" }
+func (Service) GuardHost(metav1.Object, *config.Config) string { return "" }
 
 func (Service) ParentAnnotations(context.Context, metav1.Object, k8s.Fetcher) map[string]string {
 	return nil

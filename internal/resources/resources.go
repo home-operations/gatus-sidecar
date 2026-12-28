@@ -1,5 +1,6 @@
 // Package resources implements [k8s.Resource] for Ingress, Service, Gateway
-// API HTTPRoute, Traefik IngressRoute, and OpenShift Route.
+// API HTTPRoute, Traefik IngressRoute, OpenShift Route, and Istio
+// VirtualService.
 package resources
 
 import (
@@ -67,6 +68,7 @@ var registry = []struct {
 	{config.KindService, func() k8s.Resource { return Service{} }, false},
 	{config.KindIngressRoute, func() k8s.Resource { return IngressRoute{} }, false},
 	{config.KindRoute, func() k8s.Resource { return Route{} }, true},
+	{config.KindVirtualService, func() k8s.Resource { return VirtualService{} }, true},
 }
 
 // All returns the Resource implementations enabled by cfg. With no flag set,

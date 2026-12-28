@@ -67,7 +67,7 @@ func TestService_DefaultConditionsAndMatches(t *testing.T) {
 
 func TestService_GuardHostAndParentAnnotations_NoOps(t *testing.T) {
 	t.Parallel()
-	if got := (Service{}).GuardHost(makeService("a", "n", 80, corev1.ProtocolTCP)); got != "" {
+	if got := (Service{}).GuardHost(makeService("a", "n", 80, corev1.ProtocolTCP), nil); got != "" {
 		t.Errorf("GuardHost() = %q, want \"\"", got)
 	}
 	if ann := (Service{}).ParentAnnotations(context.Background(), makeService("a", "n", 80, corev1.ProtocolTCP), nil); ann != nil {

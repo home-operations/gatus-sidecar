@@ -35,9 +35,10 @@ type Resource interface {
 
 	// GuardHost returns the DNS-probe hostname when the endpoint is guarded,
 	// or "" when the kind doesn't support guarding (Service).
-	GuardHost(obj metav1.Object) string
+	GuardHost(obj metav1.Object, cfg *config.Config) string
 
 	// ParentAnnotations returns the parent's annotations for template
-	// inheritance (Gateway → HTTPRoute, IngressClass → Ingress) or nil.
+	// inheritance (Gateway → HTTPRoute or VirtualService, IngressClass →
+	// Ingress) or nil.
 	ParentAnnotations(ctx context.Context, obj metav1.Object, fetcher Fetcher) map[string]string
 }

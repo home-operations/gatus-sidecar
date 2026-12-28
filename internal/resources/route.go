@@ -54,7 +54,7 @@ func (Route) URL(obj metav1.Object, _ *config.Config) string {
 
 func (Route) DefaultConditions() []string { return httpDefaultConditions }
 
-func (Route) GuardHost(obj metav1.Object) string {
+func (Route) GuardHost(obj metav1.Object, _ *config.Config) string {
 	u, ok := obj.(*unstructured.Unstructured)
 	if !ok {
 		return ""
