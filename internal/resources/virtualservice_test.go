@@ -54,7 +54,6 @@ func virtualServiceConfig(kinds map[string]*config.KindConfig, gatewayNames ...s
 	return &config.Config{
 		Kinds:              kinds,
 		GatewayNames:       gatewayNames,
-		ClusterDomain:      config.DefaultClusterDomain,
 		EnabledAnnotation:  config.DefaultEnabledAnnotation,
 		TemplateAnnotation: config.DefaultTemplateAnnotation,
 	}
@@ -79,7 +78,8 @@ func TestVirtualService_URL(t *testing.T) {
 		{"cluster FQDN before public host", makeVirtualService(gw, []any{"app.apps.svc.cluster.local", "app.example.com"}, nil), "https://app.example.com"},
 		{"short name before public host", makeVirtualService(gw, []any{"app", "app.example.com"}, nil), "https://app.example.com"},
 		{"svc name before public host", makeVirtualService(gw, []any{"app.apps.svc", "app.example.com"}, nil), "https://app.example.com"},
-		{"public domain with an svc label", makeVirtualService(gw, []any{"app.prod.svc.example.com"}, nil), "https://app.prod.svc.example.com"},
+		{"custom cluster domain before public host", makeVirtualService(gw, []any{"app.apps.svc.k8s.example", "app.example.com"}, nil), "https://app.example.com"},
+		{"public host starting with svc", makeVirtualService(gw, []any{"svc.example.com"}, nil), "https://svc.example.com"},
 		{"wildcard skipped", makeVirtualService(gw, []any{"*.example.com", "app.example.com"}, nil), "https://app.example.com"},
 		{"only wildcards", makeVirtualService(gw, []any{"*", "*.example.com"}, nil), ""},
 		{"only cluster hosts", makeVirtualService(gw, []any{"app", "app.apps.svc.cluster.local"}, nil), ""},
@@ -106,30 +106,16 @@ func TestVirtualService_URL(t *testing.T) {
 	}
 }
 
-func TestVirtualService_CustomClusterDomain(t *testing.T) {
-	t.Parallel()
-	cfg := virtualServiceConfig(nil)
-	cfg.ClusterDomain = "k8s.example"
-	vs := makeVirtualService([]any{"public"}, []any{"app.apps.svc.k8s.example", "app.example.com"}, nil)
-	if got := (VirtualService{}).URL(vs, cfg); got != "https://app.example.com" {
-		t.Errorf("URL() = %q", got)
-	}
-	if got := (VirtualService{}).GuardHost(vs, cfg); got != "app.example.com" {
-		t.Errorf("GuardHost() = %q", got)
-	}
-}
-
 func TestVirtualService_DefaultConditionsAndGuardHost(t *testing.T) {
 	t.Parallel()
-	cfg := virtualServiceConfig(nil)
 	if got := (VirtualService{}).DefaultConditions(); len(got) != 1 || got[0] != "[STATUS] == 200" {
 		t.Errorf("DefaultConditions() = %v", got)
 	}
 	vs := makeVirtualService([]any{"public"}, []any{"app", "guarded.example.com"}, nil)
-	if got := (VirtualService{}).GuardHost(vs, cfg); got != "guarded.example.com" {
+	if got := (VirtualService{}).GuardHost(vs); got != "guarded.example.com" {
 		t.Errorf("GuardHost() = %q", got)
 	}
-	if got := (VirtualService{}).GuardHost(&corev1.Pod{}, cfg); got != "" {
+	if got := (VirtualService{}).GuardHost(&corev1.Pod{}); got != "" {
 		t.Errorf("GuardHost(wrong type) = %q, want \"\"", got)
 	}
 }

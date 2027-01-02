@@ -95,16 +95,16 @@ func TestRoute_DefaultConditionsAndGuardHost(t *testing.T) {
 	if got := (Route{}).DefaultConditions(); len(got) != 1 || got[0] != "[STATUS] == 200" {
 		t.Errorf("DefaultConditions() = %v", got)
 	}
-	if got := (Route{}).GuardHost(makeOpenShiftRoute("guarded.example.com", "/x", "edge"), nil); got != "guarded.example.com" {
+	if got := (Route{}).GuardHost(makeOpenShiftRoute("guarded.example.com", "/x", "edge")); got != "guarded.example.com" {
 		t.Errorf("GuardHost() = %q", got)
 	}
 	if got := (Route{}).GuardHost(makeOpenShiftRouteWithIngressStatus(
 		[2]string{"rejected.apps.example.com", "False"},
 		[2]string{"admitted.apps.example.com", "True"},
-	), nil); got != "admitted.apps.example.com" {
+	)); got != "admitted.apps.example.com" {
 		t.Errorf("GuardHost(status) = %q", got)
 	}
-	if got := (Route{}).GuardHost(&unstructured.Unstructured{}, nil); got != "" {
+	if got := (Route{}).GuardHost(&unstructured.Unstructured{}); got != "" {
 		t.Errorf("GuardHost(empty) = %q, want \"\"", got)
 	}
 }

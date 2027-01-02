@@ -175,10 +175,10 @@ func TestIngress_DefaultConditions(t *testing.T) {
 
 func TestIngress_GuardHost(t *testing.T) {
 	t.Parallel()
-	if got := (Ingress{}).GuardHost(makeIngress("host.example.com", false, nil, nil), nil); got != "host.example.com" {
+	if got := (Ingress{}).GuardHost(makeIngress("host.example.com", false, nil, nil)); got != "host.example.com" {
 		t.Errorf("GuardHost() = %q", got)
 	}
-	if got := (Ingress{}).GuardHost(&corev1.Pod{}, nil); got != "" {
+	if got := (Ingress{}).GuardHost(&corev1.Pod{}); got != "" {
 		t.Errorf("GuardHost(non-ingress) = %q, want \"\"", got)
 	}
 }

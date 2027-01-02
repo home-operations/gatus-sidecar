@@ -61,7 +61,7 @@ func (HTTPRoute) URL(obj metav1.Object, _ *config.Config) string {
 
 func (HTTPRoute) DefaultConditions() []string { return httpDefaultConditions }
 
-func (HTTPRoute) GuardHost(obj metav1.Object, _ *config.Config) string {
+func (HTTPRoute) GuardHost(obj metav1.Object) string {
 	route, ok := obj.(*gatewayv1.HTTPRoute)
 	if !ok {
 		return ""

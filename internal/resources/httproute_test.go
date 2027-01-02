@@ -137,10 +137,10 @@ func TestHTTPRoute_DefaultConditionsAndGuardHost(t *testing.T) {
 	if got := (HTTPRoute{}).DefaultConditions(); len(got) != 1 || got[0] != "[STATUS] == 200" {
 		t.Errorf("DefaultConditions() = %v", got)
 	}
-	if got := (HTTPRoute{}).GuardHost(makeRoute("a", []gatewayv1.Hostname{"guarded.example.com"}, nil, nil), nil); got != "guarded.example.com" {
+	if got := (HTTPRoute{}).GuardHost(makeRoute("a", []gatewayv1.Hostname{"guarded.example.com"}, nil, nil)); got != "guarded.example.com" {
 		t.Errorf("GuardHost() = %q", got)
 	}
-	if got := (HTTPRoute{}).GuardHost(&corev1.Pod{}, nil); got != "" {
+	if got := (HTTPRoute{}).GuardHost(&corev1.Pod{}); got != "" {
 		t.Errorf("GuardHost(non-route) = %q, want \"\"", got)
 	}
 }

@@ -61,12 +61,12 @@ func (VirtualService) Matches(obj metav1.Object, cfg *config.Config) bool {
 	return matchesAnnotation(obj, cfg.AutoEnabled(config.KindVirtualService), cfg)
 }
 
-func (VirtualService) URL(obj metav1.Object, cfg *config.Config) string {
+func (VirtualService) URL(obj metav1.Object, _ *config.Config) string {
 	u, ok := obj.(*unstructured.Unstructured)
 	if !ok || virtualServiceIsTCPOnly(u) {
 		return ""
 	}
-	host := virtualServiceHost(u, cfg.ClusterDomain)
+	host := virtualServiceHost(u)
 	if host == "" {
 		return ""
 	}
@@ -75,12 +75,12 @@ func (VirtualService) URL(obj metav1.Object, cfg *config.Config) string {
 
 func (VirtualService) DefaultConditions() []string { return httpDefaultConditions }
 
-func (VirtualService) GuardHost(obj metav1.Object, cfg *config.Config) string {
+func (VirtualService) GuardHost(obj metav1.Object) string {
 	u, ok := obj.(*unstructured.Unstructured)
 	if !ok {
 		return ""
 	}
-	return virtualServiceHost(u, cfg.ClusterDomain)
+	return virtualServiceHost(u)
 }
 
 func (VirtualService) ParentAnnotations(ctx context.Context, obj metav1.Object, fetcher k8s.Fetcher) map[string]string {
@@ -127,22 +127,21 @@ func referencesAnyIstioGateway(refs, names []string) bool {
 // virtualServiceHost returns the first host a client outside the mesh could
 // use. A VirtualService that serves a Gateway and the mesh lists the in-cluster
 // Service name next to the public one, in any order.
-func virtualServiceHost(u *unstructured.Unstructured, clusterDomain string) string {
+func virtualServiceHost(u *unstructured.Unstructured) string {
 	hosts, _, _ := unstructured.NestedStringSlice(u.Object, "spec", "hosts")
 	for _, host := range hosts {
-		if host != "" && !strings.Contains(host, "*") && !isClusterServiceHost(host, clusterDomain) {
+		if host != "" && !strings.Contains(host, "*") && !isClusterServiceHost(host) {
 			return host
 		}
 	}
 	return ""
 }
 
-// isClusterServiceHost reports whether Istio resolves host to a Kubernetes
-// Service: a short name without dots, or a name under svc[.<cluster-domain>].
-func isClusterServiceHost(host, clusterDomain string) bool {
-	return !strings.Contains(host, ".") ||
-		strings.HasSuffix(host, ".svc") ||
-		strings.HasSuffix(host, ".svc."+clusterDomain)
+// isClusterServiceHost reports whether host is the in-cluster name of a
+// Service: a short name without dots, or <name>.<namespace>.svc[.<domain>].
+func isClusterServiceHost(host string) bool {
+	labels := strings.Split(host, ".")
+	return len(labels) == 1 || len(labels) > 2 && labels[2] == "svc"
 }
 
 // virtualServiceIsTCPOnly reports whether the only routes are raw TCP, which

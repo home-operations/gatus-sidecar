@@ -216,7 +216,7 @@ func (c *Controller) reconcile(ctx context.Context, key string, flush bool) erro
 		Interval: c.cfg.DefaultInterval.String(),
 	}
 	if gatus.IsGuarded(merged) {
-		if host := c.resource.GuardHost(obj, c.cfg); host != "" {
+		if host := c.resource.GuardHost(obj); host != "" {
 			gatus.ApplyGuardedDNS(host, e)
 		}
 	} else {

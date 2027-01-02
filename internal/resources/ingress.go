@@ -64,7 +64,7 @@ func (Ingress) URL(obj metav1.Object, _ *config.Config) string {
 
 func (Ingress) DefaultConditions() []string { return httpDefaultConditions }
 
-func (Ingress) GuardHost(obj metav1.Object, _ *config.Config) string {
+func (Ingress) GuardHost(obj metav1.Object) string {
 	ing, ok := obj.(*networkingv1.Ingress)
 	if !ok {
 		return ""
