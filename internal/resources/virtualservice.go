@@ -44,8 +44,6 @@ func (VirtualService) Convert(u *unstructured.Unstructured) (metav1.Object, erro
 	return u, nil
 }
 
-// Matches rejects a VirtualService bound to no Gateway: its routes exist only
-// inside sidecars, so there is no address to probe.
 func (VirtualService) Matches(obj metav1.Object, cfg *config.Config) bool {
 	u, ok := obj.(*unstructured.Unstructured)
 	if !ok {
@@ -96,16 +94,11 @@ func (VirtualService) ParentAnnotations(ctx context.Context, obj metav1.Object, 
 	return fetcher.GetAnnotations(ctx, istioGatewayGVR, namespace, name)
 }
 
-// virtualServiceGateways returns the spec.gateways references that name a real
-// Gateway. An empty spec.gateways means mesh only.
 func virtualServiceGateways(u *unstructured.Unstructured) []string {
 	refs, _, _ := unstructured.NestedStringSlice(u.Object, "spec", "gateways")
 	return slices.DeleteFunc(refs, func(ref string) bool { return ref == istioMeshGateway })
 }
 
-// splitIstioGatewayRef resolves a "<name>", "<namespace>/<name>", or
-// "./<name>" reference. The first and last forms mean the VirtualService's own
-// namespace.
 func splitIstioGatewayRef(ref, ownNamespace string) (namespace, name string) {
 	namespace, name, found := strings.Cut(ref, "/")
 	if !found {
@@ -124,9 +117,8 @@ func referencesAnyIstioGateway(refs, names []string) bool {
 	})
 }
 
-// virtualServiceHost returns the first host a client outside the mesh could
-// use. A VirtualService that serves a Gateway and the mesh lists the in-cluster
-// Service name next to the public one, in any order.
+// virtualServiceHost returns the first public host. spec.hosts may also list
+// wildcards and in-cluster Service names, in any order.
 func virtualServiceHost(u *unstructured.Unstructured) string {
 	hosts, _, _ := unstructured.NestedStringSlice(u.Object, "spec", "hosts")
 	for _, host := range hosts {
@@ -137,15 +129,11 @@ func virtualServiceHost(u *unstructured.Unstructured) string {
 	return ""
 }
 
-// isClusterServiceHost reports whether host is the in-cluster name of a
-// Service: a short name without dots, or <name>.<namespace>.svc[.<domain>].
 func isClusterServiceHost(host string) bool {
 	labels := strings.Split(host, ".")
 	return len(labels) == 1 || len(labels) > 2 && labels[2] == "svc"
 }
 
-// virtualServiceIsTCPOnly reports whether the only routes are raw TCP, which
-// have no HTTP URL and whose port is known only to the Gateway.
 func virtualServiceIsTCPOnly(u *unstructured.Unstructured) bool {
 	routes := func(protocol string) int {
 		r, _, _ := unstructured.NestedSlice(u.Object, "spec", protocol)
@@ -154,8 +142,6 @@ func virtualServiceIsTCPOnly(u *unstructured.Unstructured) bool {
 	return routes("tcp") > 0 && routes("http") == 0 && routes("tls") == 0
 }
 
-// virtualServicePath returns the first exact/prefix URI match that applies to a
-// Gateway. Regex matches are skipped — there's no concrete URL to probe.
 func virtualServicePath(u *unstructured.Unstructured) string {
 	routes, _, _ := unstructured.NestedSlice(u.Object, "spec", "http")
 	for _, raw := range routes {
@@ -179,8 +165,6 @@ func virtualServicePath(u *unstructured.Unstructured) string {
 	return ""
 }
 
-// isMeshOnlyMatch reports whether the match's own gateways list, which
-// overrides spec.gateways, limits it to sidecars.
 func isMeshOnlyMatch(match map[string]any) bool {
 	gateways, _, _ := unstructured.NestedStringSlice(match, "gateways")
 	return len(gateways) > 0 && !slices.ContainsFunc(gateways, func(ref string) bool {

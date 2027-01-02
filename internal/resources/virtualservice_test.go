@@ -15,8 +15,6 @@ import (
 	"k8s.io/client-go/dynamic/fake"
 )
 
-// makeVirtualService builds a VirtualService in namespace "apps" whose spec
-// holds one HTTP route without matches. Fields in spec replace the defaults.
 func makeVirtualService(gateways, hosts []any, spec map[string]any) *unstructured.Unstructured {
 	merged := map[string]any{
 		"http": []any{map[string]any{"route": []any{}}},
