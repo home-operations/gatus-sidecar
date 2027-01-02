@@ -139,13 +139,13 @@ Kubernetes: `>=1.34.0-0`
 | sidecar.enabled | bool | `true` | Run the gatus-sidecar as a native sidecar (init container with restartPolicy: Always). |
 | sidecar.extraArgs | list | `[]` | Extra raw flags appended to the sidecar args, e.g. `["--foo=bar"]`. |
 | sidecar.extraEnv | list | `[]` | Extra environment variables for the sidecar container, as a raw list (templated). |
-| sidecar.gatewayNames | list | `[]` | Gateway name(s) to filter HTTPRoutes (--gateway-name, repeated per entry). |
+| sidecar.gatewayNames | list | `[]` | Gateway name(s) to filter HTTPRoutes and VirtualServices (--gateway-name, repeated per entry). |
 | sidecar.image.digest | string | `""` | Pin the sidecar image by digest (sha256:…); set by the release pipeline. When set, overrides the tag. |
 | sidecar.image.pullPolicy | string | `"IfNotPresent"` | gatus-sidecar image pull policy. |
 | sidecar.image.repository | string | `"ghcr.io/home-operations/gatus-sidecar"` | gatus-sidecar image repository. |
 | sidecar.image.tag | string | `""` | Overrides the sidecar image tag; defaults to the chart version (the sidecar repo's own release). The release pipeline pins the digest instead. |
 | sidecar.ingressClasses | list | `[]` | Ingress class(es) to filter Ingresses (--ingress-class, repeated per entry). |
-| sidecar.kinds | object | `{"httproute":{"auto":true,"enable":false,"prefix":""},"ingress":{"auto":false,"enable":false,"prefix":""},"ingressroute":{"auto":false,"enable":false,"prefix":""},"route":{"auto":false,"enable":false,"prefix":""},"service":{"auto":false,"enable":true,"prefix":""}}` | Per-kind discovery. `enable` turns the kind on; `auto` also auto-creates endpoints for matching resources; `prefix` prepends to generated endpoint names. RBAC rules are derived from whichever kinds are enabled. The default (httproute auto + service enable) mirrors the maintainer's real usage. |
+| sidecar.kinds | object | `{"httproute":{"auto":true,"enable":false,"prefix":""},"ingress":{"auto":false,"enable":false,"prefix":""},"ingressroute":{"auto":false,"enable":false,"prefix":""},"route":{"auto":false,"enable":false,"prefix":""},"service":{"auto":false,"enable":true,"prefix":""},"virtualservice":{"auto":false,"enable":false,"prefix":""}}` | Per-kind discovery. `enable` turns the kind on; `auto` also auto-creates endpoints for matching resources; `prefix` prepends to generated endpoint names. RBAC rules are derived from whichever kinds are enabled. The default (httproute auto + service enable) mirrors the maintainer's real usage. |
 | sidecar.logLevel | string | `"info"` | Sidecar log level (--log-level: debug, info, warn, error). |
 | sidecar.namespace | string | `""` | Namespace to watch (--namespace); empty watches all namespaces (requires a ClusterRole). |
 | sidecar.output | string | `""` | File the sidecar writes generated YAML to (--output); empty defaults to `<gatus.configPath>/gatus-sidecar.yaml` (in the shared volume). |

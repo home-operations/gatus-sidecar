@@ -63,6 +63,12 @@ tests:
             apiGroups: [route.openshift.io]
             resources: [routes]
             verbs: [get, list, watch]
+      - notContains:
+          path: rules
+          content:
+            apiGroups: [networking.istio.io]
+            resources: [virtualservices, gateways]
+            verbs: [get, list, watch]
 
   - it: adds the ingress rule when an ingress kind is enabled
     template: rbac.tpl
@@ -101,6 +107,19 @@ tests:
           content:
             apiGroups: [route.openshift.io]
             resources: [routes]
+            verbs: [get, list, watch]
+
+  - it: adds the virtualservice rule only when the virtualservice kind is enabled
+    template: rbac.tpl
+    documentIndex: 0
+    set:
+      sidecar.kinds.virtualservice.auto: true
+    asserts:
+      - contains:
+          path: rules
+          content:
+            apiGroups: [networking.istio.io]
+            resources: [virtualservices, gateways]
             verbs: [get, list, watch]
 
   - it: appends rbac.extraRules to the derived rules

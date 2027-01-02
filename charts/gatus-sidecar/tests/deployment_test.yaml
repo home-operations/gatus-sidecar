@@ -199,6 +199,22 @@ tests:
           path: spec.template.spec.initContainers[0].args
           content: --auto-route
 
+  - it: emits the virtualservice flags only when the virtualservice kind is configured
+    template: deployment.tpl
+    set:
+      sidecar.kinds.virtualservice.auto: true
+      sidecar.kinds.virtualservice.prefix: istio-
+    asserts:
+      - contains:
+          path: spec.template.spec.initContainers[0].args
+          content: --auto-virtualservice
+      - contains:
+          path: spec.template.spec.initContainers[0].args
+          content: --prefix-virtualservice=istio-
+      - notContains:
+          path: spec.template.spec.initContainers[0].args
+          content: --enable-virtualservice
+
   - it: defaults --output into the configPath and honors an explicit output
     template: deployment.tpl
     set:

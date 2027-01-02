@@ -43,6 +43,8 @@ func TestLoad_AllFlags(t *testing.T) {
 		"--auto-ingress=true",
 		"--enable-route=true",
 		"--prefix-route=ocp-",
+		"--auto-virtualservice=true",
+		"--prefix-virtualservice=istio-",
 		"--output=/tmp/foo.yaml",
 		"--default-interval=30s",
 		"--cluster-domain=k8s.example",
@@ -63,6 +65,9 @@ func TestLoad_AllFlags(t *testing.T) {
 	}
 	if cfg.Prefix(KindRoute) != "ocp-" {
 		t.Errorf("Prefix(route) = %q", cfg.Prefix(KindRoute))
+	}
+	if !cfg.AutoEnabled(KindVirtualService) || cfg.Prefix(KindVirtualService) != "istio-" {
+		t.Errorf("virtualservice flags incorrect: %+v", cfg.Kinds[KindVirtualService])
 	}
 	if cfg.Output != "/tmp/foo.yaml" {
 		t.Errorf("Output = %q", cfg.Output)

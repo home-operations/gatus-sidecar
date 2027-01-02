@@ -100,7 +100,7 @@ sidecar:
     pullPolicy: IfNotPresent
   # -- Namespace to watch (--namespace); empty watches all namespaces (requires a ClusterRole).
   namespace: ""
-  # -- Gateway name(s) to filter HTTPRoutes (--gateway-name, repeated per entry).
+  # -- Gateway name(s) to filter HTTPRoutes and VirtualServices (--gateway-name, repeated per entry).
   gatewayNames: []
   # -- Ingress class(es) to filter Ingresses (--ingress-class, repeated per entry).
   ingressClasses: []
@@ -137,6 +137,10 @@ sidecar:
       auto: false
       prefix: ""
     route:
+      enable: false
+      auto: false
+      prefix: ""
+    virtualservice:
       enable: false
       auto: false
       prefix: ""

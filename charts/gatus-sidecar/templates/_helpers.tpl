@@ -148,7 +148,7 @@ sidecar.extraArgs verbatim.
 {{- range $s.ingressClasses }}
 - --ingress-class={{ . }}
 {{- end }}
-{{- range $kind := list "ingress" "httproute" "service" "ingressroute" "route" }}
+{{- range $kind := list "ingress" "httproute" "service" "ingressroute" "route" "virtualservice" }}
 {{- $kc := index $s.kinds $kind }}
 {{- if $kc.enable }}
 - --enable-{{ $kind }}
@@ -188,6 +188,9 @@ extra rules are set.
 {{- end -}}
 {{- if or (index $s.kinds "route").enable (index $s.kinds "route").auto -}}
 {{- $rules = append $rules (dict "apiGroups" (list "route.openshift.io") "resources" (list "routes") "verbs" (list "get" "list" "watch")) -}}
+{{- end -}}
+{{- if or (index $s.kinds "virtualservice").enable (index $s.kinds "virtualservice").auto -}}
+{{- $rules = append $rules (dict "apiGroups" (list "networking.istio.io") "resources" (list "virtualservices" "gateways") "verbs" (list "get" "list" "watch")) -}}
 {{- end -}}
 {{- range .Values.rbac.extraRules -}}
 {{- $rules = append $rules . -}}

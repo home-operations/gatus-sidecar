@@ -24,15 +24,24 @@ func TestAll_DefaultsToEverythingButExplicitOnly(t *testing.T) {
 		if r.GVR().Resource == "routes" {
 			t.Errorf("annotation-only mode must not watch OpenShift Routes")
 		}
+		if r.GVR().Resource == "virtualservices" {
+			t.Errorf("annotation-only mode must not watch Istio VirtualServices")
+		}
 	}
 }
 
-func TestAll_RouteNeedsItsOwnFlag(t *testing.T) {
+func TestAll_ExplicitOnlyKindsNeedTheirOwnFlag(t *testing.T) {
 	t.Parallel()
-	for _, kc := range []*config.KindConfig{{Enable: true}, {Auto: true}} {
-		got := All(&config.Config{Kinds: map[string]*config.KindConfig{config.KindRoute: kc}})
-		if len(got) != 1 || got[0].GVR().Group != "route.openshift.io" {
-			t.Errorf("with %+v got %v, want only the Route resource", kc, got)
+	groups := map[string]string{
+		config.KindRoute:          "route.openshift.io",
+		config.KindVirtualService: "networking.istio.io",
+	}
+	for kind, group := range groups {
+		for _, kc := range []*config.KindConfig{{Enable: true}, {Auto: true}} {
+			got := All(&config.Config{Kinds: map[string]*config.KindConfig{kind: kc}})
+			if len(got) != 1 || got[0].GVR().Group != group {
+				t.Errorf("%s with %+v got %v, want only group %s", kind, kc, got, group)
+			}
 		}
 	}
 }
@@ -87,11 +96,12 @@ func TestConvertTo(t *testing.T) {
 func TestPrefix(t *testing.T) {
 	t.Parallel()
 	cfg := &config.Config{Kinds: map[string]*config.KindConfig{
-		config.KindIngress:      {Prefix: "ing-"},
-		config.KindService:      {Prefix: "svc-"},
-		config.KindHTTPRoute:    {Prefix: "route-"},
-		config.KindIngressRoute: {Prefix: "traefik-"},
-		config.KindRoute:        {Prefix: "ocp-"},
+		config.KindIngress:        {Prefix: "ing-"},
+		config.KindService:        {Prefix: "svc-"},
+		config.KindHTTPRoute:      {Prefix: "route-"},
+		config.KindIngressRoute:   {Prefix: "traefik-"},
+		config.KindRoute:          {Prefix: "ocp-"},
+		config.KindVirtualService: {Prefix: "istio-"},
 	}}
 	cases := map[string]string{
 		"ing-":     Ingress{}.Prefix(cfg),
@@ -99,6 +109,7 @@ func TestPrefix(t *testing.T) {
 		"route-":   HTTPRoute{}.Prefix(cfg),
 		"traefik-": IngressRoute{}.Prefix(cfg),
 		"ocp-":     Route{}.Prefix(cfg),
+		"istio-":   VirtualService{}.Prefix(cfg),
 	}
 	for want, got := range cases {
 		if got != want {

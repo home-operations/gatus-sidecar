@@ -22,11 +22,12 @@ const (
 // Kind identifiers — the canonical set of watchable resource kinds. The values
 // double as the suffix of the per-kind flags (e.g. KindIngress → --enable-ingress).
 const (
-	KindIngress      = "ingress"
-	KindHTTPRoute    = "httproute"
-	KindService      = "service"
-	KindIngressRoute = "ingressroute"
-	KindRoute        = "route"
+	KindIngress        = "ingress"
+	KindHTTPRoute      = "httproute"
+	KindService        = "service"
+	KindIngressRoute   = "ingressroute"
+	KindRoute          = "route"
+	KindVirtualService = "virtualservice"
 )
 
 // kindMeta drives per-kind flag registration and help text.
@@ -40,6 +41,7 @@ var kindMeta = []struct {
 	{KindService, "Service", "Services"},
 	{KindIngressRoute, "Traefik IngressRoute", "Traefik IngressRoutes"},
 	{KindRoute, "OpenShift Route", "OpenShift Routes"},
+	{KindVirtualService, "Istio VirtualService", "Istio VirtualServices"},
 }
 
 // KindConfig holds the per-kind flag values.
@@ -74,7 +76,7 @@ func Load(name string, args []string, errOut io.Writer) (*Config, error) {
 	fs.SetOutput(errOut)
 
 	fs.StringVar(&cfg.Namespace, "namespace", "", "Namespace to watch (empty for all namespaces)")
-	fs.Var(&cfg.GatewayNames, "gateway-name", "Gateway name(s) to filter HTTPRoutes; may be repeated")
+	fs.Var(&cfg.GatewayNames, "gateway-name", "Gateway name(s) to filter HTTPRoutes and VirtualServices; may be repeated")
 	fs.Var(&cfg.IngressClasses, "ingress-class", "Ingress class(es) to filter Ingresses; may be repeated")
 
 	cfg.Kinds = make(map[string]*KindConfig, len(kindMeta))
@@ -88,7 +90,7 @@ func Load(name string, args []string, errOut io.Writer) (*Config, error) {
 
 	fs.StringVar(&cfg.Output, "output", DefaultOutputPath, "File to write generated YAML")
 	fs.DurationVar(&cfg.DefaultInterval, "default-interval", DefaultInterval, "Default interval value for endpoints")
-	fs.BoolVar(&cfg.ProbePaths, "probe-paths", true, "Include paths from Ingress/HTTPRoute/IngressRoute match rules and Route paths in probe URLs; set false to probe bare hostnames")
+	fs.BoolVar(&cfg.ProbePaths, "probe-paths", true, "Include paths from Ingress/HTTPRoute/IngressRoute/VirtualService match rules and Route paths in probe URLs; set false to probe bare hostnames")
 	fs.StringVar(&cfg.ClusterDomain, "cluster-domain", DefaultClusterDomain, "Cluster DNS domain used to fully qualify generated Service endpoint hostnames")
 	fs.StringVar(&cfg.TemplateAnnotation, "annotation-config", DefaultTemplateAnnotation, "Annotation key for YAML config override")
 	fs.StringVar(&cfg.EnabledAnnotation, "annotation-enabled", DefaultEnabledAnnotation, "Annotation key for enabling/disabling resource processing")

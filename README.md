@@ -1,6 +1,6 @@
 # gatus-sidecar
 
-> A Kubernetes sidecar for [Gatus](https://github.com/TwiN/gatus) — turns Ingress, Service, Gateway API HTTPRoute, Traefik IngressRoute, and OpenShift Route resources into Gatus endpoint configuration, automatically.
+> A Kubernetes sidecar for [Gatus](https://github.com/TwiN/gatus) — turns Ingress, Service, Gateway API HTTPRoute, Traefik IngressRoute, OpenShift Route, and Istio VirtualService resources into Gatus endpoint configuration, automatically.
 
 [![CI](https://github.com/home-operations/gatus-sidecar/actions/workflows/ci.yaml/badge.svg)](https://github.com/home-operations/gatus-sidecar/actions/workflows/ci.yaml)
 [![Release](https://img.shields.io/github/v/release/home-operations/gatus-sidecar)](https://github.com/home-operations/gatus-sidecar/releases)
@@ -15,23 +15,28 @@ Maintaining a Gatus config by hand stops scaling once you have more than a handf
 - 🪶 **Single binary, scratch image** — minimal footprint, no runtime deps.
 - 🔄 **Hot reload** — atomic file writes; Gatus picks up changes automatically.
 - 🎯 **Auto or opt-in** — discover every resource, or only ones annotated explicitly.
-- 🧬 **Annotation inheritance** — Gateway → HTTPRoute, IngressClass → Ingress.
+- 🧬 **Annotation inheritance** — Gateway → HTTPRoute or VirtualService, IngressClass → Ingress.
 - 🛣️ **Path-aware URLs** — extracts paths from Ingress rules and HTTPRoute matches.
 - 🏷️ **Per-kind name prefixes** — keep an Ingress and a Service with the same name from colliding.
 
 ## Resource support
 
-| Resource         | Group / Version                | Parent (annotation inheritance) | URL shape                                                   |
-| ---------------- | ------------------------------ | ------------------------------- | ----------------------------------------------------------- |
-| **Ingress**      | `networking.k8s.io/v1`         | `IngressClass`                  | `http(s)://<host><path>`                                    |
-| **Service**      | `v1`                           | —                               | `<proto>://<name>.<namespace>.svc.<cluster-domain>.:<port>` |
-| **HTTPRoute**    | `gateway.networking.k8s.io/v1` | `Gateway`                       | `https://<host><path>`                                      |
-| **IngressRoute** | `traefik.io/v1alpha1`          | —                               | `http(s)://<host><path>`                                    |
-| **Route**        | `route.openshift.io/v1`        | —                               | `http(s)://<host><path>`                                    |
+| Resource           | Group / Version                | Parent (annotation inheritance) | URL shape                                                   |
+| ------------------ | ------------------------------ | ------------------------------- | ----------------------------------------------------------- |
+| **Ingress**        | `networking.k8s.io/v1`         | `IngressClass`                  | `http(s)://<host><path>`                                    |
+| **Service**        | `v1`                           | —                               | `<proto>://<name>.<namespace>.svc.<cluster-domain>.:<port>` |
+| **HTTPRoute**      | `gateway.networking.k8s.io/v1` | `Gateway`                       | `https://<host><path>`                                      |
+| **IngressRoute**   | `traefik.io/v1alpha1`          | —                               | `http(s)://<host><path>`                                    |
+| **Route**          | `route.openshift.io/v1`        | —                               | `http(s)://<host><path>`                                    |
+| **VirtualService** | `networking.istio.io/v1`       | Istio `Gateway`                 | `https://<host><path>`                                      |
 
 OpenShift Routes are only watched when `--enable-route` or `--auto-route` is set: the API exists on OpenShift alone, so annotation-only mode leaves it out. Either flag also ends annotation-only mode for the other kinds, so add their `--enable-*` flags to keep watching them.
 
 OpenShift generates Routes from an Ingress that its router serves, and copies the annotations of the Ingress to each Route. It generates one Route for each host and path that it supports. When you watch Routes, an annotated Ingress therefore gives one endpoint for each generated Route. A `name` in the `gatus.home-operations.com/endpoint` annotation of the Ingress repeats on each of these endpoints, and Gatus rejects duplicate names. If you watch Routes, leave `name` out of that annotation.
+
+Istio VirtualServices follow the same rule as OpenShift Routes: they are only watched when `--enable-virtualservice` or `--auto-virtualservice` is set, and either flag ends annotation-only mode for the other kinds.
+
+A VirtualService gets an endpoint only when `spec.gateways` names a Gateway. One that is bound to the mesh alone has no address outside the sidecars. One with only `tcp` routes is skipped too, because its port is known only to the Gateway.
 
 ## Quick start
 
@@ -112,6 +117,9 @@ rules:
   - apiGroups: ["route.openshift.io"] # only with --enable-route / --auto-route
     resources: ["routes"]
     verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.istio.io"] # only with --enable-virtualservice / --auto-virtualservice
+    resources: ["virtualservices", "gateways"]
+    verbs: ["get", "list", "watch"]
 ```
 
 ## Configuration
@@ -120,7 +128,7 @@ rules:
 
 #### Discovery modes
 
-One per resource type. With no `--enable-*`/`--auto-*` flag set, every kind except OpenShift Route runs in **annotation-only** mode (resources must opt in).
+One per resource type. With no `--enable-*`/`--auto-*` flag set, every kind except OpenShift Route and Istio VirtualService runs in **annotation-only** mode (resources must opt in).
 
 | Flag                                                                               | Effect                                                                                             |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -129,16 +137,18 @@ One per resource type. With no `--enable-*`/`--auto-*` flag set, every kind exce
 | `--auto-httproute`                                                                 | Emit an endpoint for every in-scope HTTPRoute.                                                     |
 | `--auto-ingressroute`                                                              | Emit an endpoint for every Traefik IngressRoute.                                                   |
 | `--auto-route`                                                                     | Emit an endpoint for every OpenShift Route.                                                        |
+| `--auto-virtualservice`                                                            | Emit an endpoint for every in-scope Istio VirtualService.                                          |
 | `--enable-ingress` `--enable-service` `--enable-httproute` `--enable-ingressroute` | Watch the kind, but only emit for resources annotated `gatus.home-operations.com/enabled: "true"`. |
 | `--enable-route`                                                                   | Watch OpenShift Routes, but only emit for annotated ones (same annotation as above).               |
+| `--enable-virtualservice`                                                          | Watch Istio VirtualServices, but only emit for annotated ones (same annotation as above).          |
 
 #### Filtering
 
-| Flag              | Repeatable? | Effect                                                        |
-| ----------------- | ----------- | ------------------------------------------------------------- |
-| `--namespace`     | no          | Watch a single namespace (empty = all).                       |
-| `--ingress-class` | **yes**     | Only Ingresses whose class is in the set are emitted.         |
-| `--gateway-name`  | **yes**     | Only HTTPRoutes referencing a Gateway in the set are emitted. |
+| Flag              | Repeatable? | Effect                                                                            |
+| ----------------- | ----------- | --------------------------------------------------------------------------------- |
+| `--namespace`     | no          | Watch a single namespace (empty = all).                                           |
+| `--ingress-class` | **yes**     | Only Ingresses whose class is in the set are emitted.                             |
+| `--gateway-name`  | **yes**     | Only HTTPRoutes and VirtualServices referencing a Gateway in the set are emitted. |
 
 > Repeatable flags can be passed multiple times: `--ingress-class=nginx --ingress-class=traefik` matches either.
 
@@ -146,13 +156,14 @@ One per resource type. With no `--enable-*`/`--auto-*` flag set, every kind exce
 
 Use these to disambiguate endpoints across resource kinds — Gatus rejects duplicate `name`s, so prefix per-kind whenever an Ingress and a Service might share a name.
 
-| Flag                    | Prepended to endpoint name |
-| ----------------------- | -------------------------- |
-| `--prefix-ingress`      | Ingress endpoints          |
-| `--prefix-service`      | Service endpoints          |
-| `--prefix-httproute`    | HTTPRoute endpoints        |
-| `--prefix-ingressroute` | IngressRoute endpoints     |
-| `--prefix-route`        | Route endpoints            |
+| Flag                      | Prepended to endpoint name |
+| ------------------------- | -------------------------- |
+| `--prefix-ingress`        | Ingress endpoints          |
+| `--prefix-service`        | Service endpoints          |
+| `--prefix-httproute`      | HTTPRoute endpoints        |
+| `--prefix-ingressroute`   | IngressRoute endpoints     |
+| `--prefix-route`          | Route endpoints            |
+| `--prefix-virtualservice` | VirtualService endpoints   |
 
 #### Output & runtime
 
@@ -196,20 +207,21 @@ are merged into typed fields; unknown keys are inlined verbatim — so
 | `path`                             | Replace the auto-extracted path. Empty string forces bare host.    |
 | _anything else_                    | Inlined into the YAML output as-is.                                |
 
-For resources with a parent (HTTPRoute → Gateway, Ingress → IngressClass) the
+For resources with a parent (HTTPRoute → Gateway, VirtualService → first Istio Gateway in `spec.gateways`, Ingress → IngressClass) the
 **parent's annotation is merged first; the child wins on conflicts** for
 scalars, deep-merges for nested maps. Use the parent for common alerting and
 the child for per-route conditions.
 
 ### URL derivation
 
-| Resource         | Host                                       | Scheme                                                 | Path                                                           |
-| ---------------- | ------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------- |
-| **Ingress**      | First rule with `host`                     | `https` if TLS covers that host, else `http`           | First non-`/` path under the first rule's HTTP block           |
-| **HTTPRoute**    | `spec.hostnames[0]`                        | `https` (always)                                       | First `Exact`/`PathPrefix` match value (regex matches skipped) |
-| **Service**      | `<name>.<namespace>.svc.<cluster-domain>.` | First port's protocol, lowercased (`tcp://`, `udp://`) | —                                                              |
-| **IngressRoute** | First `Host(\`...\`)`in a route's`match`   | `https` if `spec.tls` is set, else `http`              | First `Path(\`...\`)`/`PathPrefix(\`...\`)`in the same`match`  |
-| **Route**        | `spec.host`, else `status.ingress[].host`  | `https` if `spec.tls` is set, else `http`              | `spec.path`                                                    |
+| Resource           | Host                                                                       | Scheme                                                 | Path                                                                               |
+| ------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| **Ingress**        | First rule with `host`                                                     | `https` if TLS covers that host, else `http`           | First non-`/` path under the first rule's HTTP block                               |
+| **HTTPRoute**      | `spec.hostnames[0]`                                                        | `https` (always)                                       | First `Exact`/`PathPrefix` match value (regex matches skipped)                     |
+| **Service**        | `<name>.<namespace>.svc.<cluster-domain>.`                                 | First port's protocol, lowercased (`tcp://`, `udp://`) | —                                                                                  |
+| **IngressRoute**   | First `Host(\`...\`)`in a route's`match`                                   | `https` if `spec.tls` is set, else `http`              | First `Path(\`...\`)`/`PathPrefix(\`...\`)`in the same`match`                      |
+| **Route**          | `spec.host`, else `status.ingress[].host`                                  | `https` if `spec.tls` is set, else `http`              | `spec.path`                                                                        |
+| **VirtualService** | First of `spec.hosts` that is not a wildcard or an in-cluster Service name | `https` (always)                                       | First `exact`/`prefix` URI match that applies to a Gateway (regex matches skipped) |
 
 > Trivial paths (empty, `/`, non-rooted) are dropped so the URL stays bare.
 >
